@@ -8,6 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "test:e2e": "playwright test",
+    "test:e2e:real": "playwright test --config=playwright.real.config.js",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -30,3 +30,4 @@ La tabla comienza vacía si no se cargan datos municipales; no se insertan ubica
 - La creación no usa clave de idempotencia. Añadirla y decidir el comportamiento de reintentos se abordará junto con una etapa offline o de conectividad intermitente.
 - La cola offline existente sigue en memoria; el formulario municipal requiere conexión. No se promete edición offline en el alcance actual.
 - La prueba manual en navegador confirmó crear, editar y eliminar desde el mapa, además de persistencia tras recargar. La suite Playwright automatiza la navegación, los permisos y el flujo CRUD de la interfaz con una API simulada; queda pendiente ejecutar el mismo flujo contra el backend real y PostGIS.
+- La prueba real requiere Keycloak, el backend y PostGIS activos. Se ejecuta con `npm run test:e2e:real` desde `frontend`; las credenciales se pueden sustituir mediante `E2E_USERNAME` y `E2E_PASSWORD` sin guardarlas en Git.
