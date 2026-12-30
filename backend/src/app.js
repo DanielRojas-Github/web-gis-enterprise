@@ -33,6 +33,10 @@ import {
 } from "./config/env.js";
 
 import {
+  dbPool,
+} from "./config/database.js";
+
+import {
   errorHandler,
 } from "./middleware/errorHandler.js";
 
@@ -113,6 +117,34 @@ app.get(
         "GIS Backend Running",
     });
 
+  }
+);
+
+app.get(
+  "/health",
+  (request, response) => {
+    response.json({
+      status: "ok",
+      service: "web-gis-backend",
+    });
+  }
+);
+
+app.get(
+  "/ready",
+  async (request, response) => {
+    try {
+      await dbPool.query("SELECT 1");
+      return response.json({
+        status: "ready",
+        database: "up",
+      });
+    } catch {
+      return response.status(503).json({
+        status: "not_ready",
+        database: "down",
+      });
+    }
   }
 );
 
