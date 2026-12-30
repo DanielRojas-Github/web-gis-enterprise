@@ -20,7 +20,7 @@ export default defineConfig({
       command: 'node src/server.js',
       cwd: '../backend',
       url: 'http://localhost:3000/',
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 120000,
       env: {
         NODE_ENV: 'development',
@@ -48,7 +48,7 @@ export default defineConfig({
     {
       command: 'node ./node_modules/vite/bin/vite.js --host localhost --port 4173 --strictPort',
       url: `${baseURL}/login`,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       env: {
         VITE_API_URL: 'http://localhost:3000/api',
       },

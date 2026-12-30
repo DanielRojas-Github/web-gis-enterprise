@@ -56,7 +56,7 @@ npm run test:e2e
 npm run test:e2e:real
 ```
 
-La segunda suite autentica contra Keycloak y escribe en PostGIS. Limpia el equipamiento creado al finalizar; si se interrumpe antes de la limpieza, elimina manualmente el registro de prueba desde la aplicación.
+La suite `test:e2e` inicia su propio frontend temporal. La suite `test:e2e:real` inicia su propio backend y frontend con la configuración demo; antes de ejecutarla, detén cualquier backend o frontend manual que esté usando los puertos `3000` o `5173`. La prueba real autentica contra Keycloak y escribe en PostGIS. Limpia el equipamiento creado al finalizar; si se interrumpe antes de la limpieza, elimina manualmente el registro de prueba desde la aplicación.
 
 ## Detención y datos
 

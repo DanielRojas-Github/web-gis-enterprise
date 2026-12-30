@@ -9,7 +9,9 @@ test('authenticates with Keycloak and persists a municipal facility in PostGIS',
 
   try {
     await page.goto('/login')
-    await page.getByRole('button', { name: /Continuar con inicio de sesión/i }).click()
+    const loginButton = page.getByRole('button', { name: /Continuar con inicio de sesión/i })
+    await expect(loginButton).toBeEnabled({ timeout: 15000 })
+    await loginButton.click()
 
     await page.locator('input[name="username"]').fill(username)
     await page.locator('input[name="password"]').fill(password)
