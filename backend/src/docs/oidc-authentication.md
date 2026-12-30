@@ -33,7 +33,7 @@ Replace the local Keycloak values with the public HTTPS issuer, client ID, clien
 - `gis-admin` currently shares the public-facilities edit capability. Application-wide administration is not implemented.
 - The frontend GIS state still uses its local `viewer` role and does not yet hydrate role-specific controls from `/api/auth/me`. Frontend controls must remain a usability feature; authorization is enforced by the backend.
 
-The current API endpoints are read-only. This change authenticates users but does not yet map provider groups or claims to GIS roles. Define and enforce those permissions before adding write routes or treating authorization by role as complete.
+The public-facilities endpoints currently support protected create, update, and delete operations for the configured write roles. Other GIS endpoints remain read-only until they add explicit write authorization. The backend maps the provider's signed role claim to the application role list and enforces permissions server-side; frontend controls only reflect the `/api/auth/me` result for usability.
 
 ## Database migrations
 
