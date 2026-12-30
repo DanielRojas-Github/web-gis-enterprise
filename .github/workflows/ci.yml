@@ -152,6 +152,11 @@ jobs:
       - name: Enable PostGIS and run migrations
         working-directory: backend
         run: |
+          for attempt in {1..30}; do
+            if node --input-type=module -e 'import pg from "pg"; const client = new pg.Client({ host: process.env.DB_HOST, port: Number(process.env.DB_PORT), database: process.env.DB_NAME, user: process.env.DB_USER, password: process.env.DB_PASSWORD, connectionTimeoutMillis: 2000 }); await client.connect(); await client.query("SELECT 1"); await client.end();'; then break; fi
+            if [ "$attempt" -eq 30 ]; then exit 1; fi
+            sleep 2
+          done
           node --input-type=module -e 'import pg from "pg"; const client = new pg.Client({ host: process.env.DB_HOST, port: Number(process.env.DB_PORT), database: process.env.DB_NAME, user: process.env.DB_USER, password: process.env.DB_PASSWORD }); await client.connect(); await client.query("CREATE EXTENSION IF NOT EXISTS postgis"); await client.end();'
           npm run migrate
       - name: Start Keycloak with the demo realm
