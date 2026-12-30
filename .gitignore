@@ -1,6 +1,7 @@
 node_modules
 .env
 .env.demo
+backups
 dist
 coverage
 frontend/test-results

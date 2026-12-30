@@ -58,6 +58,24 @@ npm run test:e2e:real
 
 La suite `test:e2e` inicia su propio frontend temporal. La suite `test:e2e:real` inicia su propio backend y frontend con la configuración demo; antes de ejecutarla, detén cualquier backend o frontend manual que esté usando los puertos `3000` o `5173`. La prueba real autentica contra Keycloak y escribe en PostGIS. Limpia el equipamiento creado al finalizar; si se interrumpe antes de la limpieza, elimina manualmente el registro de prueba desde la aplicación.
 
+## Respaldo y restauración aislada
+
+El script de respaldo genera un archivo custom de PostgreSQL fuera del control de Git:
+
+```powershell
+Set-Location "C:\Users\HP\Documents\Developer_Proyects\web-gis-enterprise"
+.\scripts\backup-demo.ps1
+```
+
+El archivo se guarda en `backups/`, que está excluido de Git. Para validar una restauración, crea una base temporal separada y restaura allí el archivo; no restaures sobre `gisdb` mientras la demostración esté en uso:
+
+```powershell
+docker compose --env-file .env.demo -f docker-compose.demo.yml exec -T postgres createdb -U postgres gisdb_restore_check
+docker compose --env-file .env.demo -f docker-compose.demo.yml exec -T postgres pg_restore --clean --if-exists --no-owner --no-privileges -U postgres -d gisdb_restore_check /tmp/demo-postgis.dump
+```
+
+Antes de usar `pg_restore`, copia el archivo generado al contenedor con `docker cp`. Comprueba después las tablas, el conteo de equipamientos y una consulta GeoJSON en la base temporal. El procedimiento de restauración productiva requiere un respaldo, una ventana aprobada y una validación del destino; esta comprobación local no sustituye ese procedimiento.
+
 ## Detención y datos
 
 ```powershell
