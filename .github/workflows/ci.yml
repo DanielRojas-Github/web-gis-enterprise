@@ -121,6 +121,8 @@ jobs:
       DB_PASSWORD: postgres
       GEOSERVER_USER: ci-user
       GEOSERVER_PASSWORD: ci-password
+      # Migrations also load OIDC configuration; local HTTP requires development mode.
+      NODE_ENV: development
       OIDC_ISSUER: http://localhost:8081/realms/web-gis
       OIDC_CLIENT_ID: web-gis-backend
       OIDC_CLIENT_SECRET: webgis-local-client-secret
