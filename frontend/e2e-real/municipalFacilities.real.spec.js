@@ -4,6 +4,43 @@ import process from 'node:process'
 const username = process.env.E2E_USERNAME || 'demo-editor'
 const password = process.env.E2E_PASSWORD || 'editor-demo-only'
 
+test('reader can consult facilities but cannot write, and logout invalidates the session', async ({ page }) => {
+  await page.goto('/login')
+  const loginButton = page.getByRole('button', { name: /Continuar con inicio de sesión/i })
+  await expect(loginButton).toBeEnabled({ timeout: 15000 })
+  await loginButton.click()
+  await page.locator('input[name="username"]').fill(process.env.E2E_READER_USERNAME || 'demo-viewer')
+  await page.locator('input[name="password"]').fill(process.env.E2E_READER_PASSWORD || 'viewer-demo-only')
+  await page.getByRole('button', { name: /sign in/i }).click()
+  await page.waitForURL(/localhost:4173\/dashboard/)
+
+  await page.goto('/maps')
+  await expect(page.getByText('Tu rol permite consultar la capa, pero no editar equipamientos.')).toBeVisible()
+  await expect(page.getByLabel('Nombre')).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Ubicar en el mapa' })).toHaveCount(0)
+
+  const apiUrl = 'http://localhost:3000'
+  const facilities = await page.request.get(`${apiUrl}/api/public-facilities`)
+  expect(facilities.status()).toBe(200)
+  const writeAttempt = await page.request.post(`${apiUrl}/api/public-facilities`, {
+    headers: { Origin: 'http://localhost:4173' },
+    data: {},
+  })
+  expect(writeAttempt.status()).toBe(403)
+
+  for (const endpoint of ['/health', '/ready']) {
+    const response = await page.request.get(`${apiUrl}${endpoint}`)
+    expect(response.status()).toBe(200)
+  }
+
+  await page.getByRole('button', { name: 'Cerrar sesión' }).click()
+  await page.waitForURL(/localhost:4173\/login\?logged_out=1/)
+  const session = await page.request.get(`${apiUrl}/api/auth/me`)
+  expect(session.status()).toBe(401)
+  const protectedData = await page.request.get(`${apiUrl}/api/public-facilities`)
+  expect(protectedData.status()).toBe(401)
+})
+
 test('authenticates with Keycloak and persists a municipal facility in PostGIS', async ({ page }) => {
   let createdId = null
 

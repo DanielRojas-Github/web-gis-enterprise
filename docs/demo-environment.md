@@ -4,6 +4,8 @@ Esta configuración levanta una demostración local reproducible con Keycloak, P
 
 ## Preparación
 
+Si ya tienes archivos de entorno configurados, conserva una copia privada y combina los valores necesarios; no los sobrescribas. Usa Node.js 24 y npm.
+
 1. Copia `.env.demo.example` a `.env.demo` y reemplaza todos los valores `replace-with-...`.
 2. Copia `backend/.env.demo.example` a `backend/.env` y coloca los mismos valores de base de datos, GeoServer, Keycloak y sesión.
 3. Copia `frontend/.env.demo.example` a `frontend/.env`.
@@ -48,15 +50,32 @@ Abre `http://localhost:5173/login` y usa uno de los usuarios demo definidos en `
 
 ## Pruebas
 
-Con los tres servicios y las aplicaciones activas:
+Mantén los servicios Docker activos. Para la suite real, detén el backend manual y deja libres los puertos `3000` y `4173`. Desde la raíz:
 
 ```powershell
 Set-Location frontend
+npx playwright install chromium
 npm run test:e2e
 npm run test:e2e:real
 ```
 
-La suite `test:e2e` inicia su propio frontend temporal. La suite `test:e2e:real` inicia su propio backend y frontend con la configuración demo; antes de ejecutarla, detén cualquier backend o frontend manual que esté usando los puertos `3000` o `5173`. La prueba real autentica contra Keycloak y escribe en PostGIS. Limpia el equipamiento creado al finalizar; si se interrumpe antes de la limpieza, elimina manualmente el registro de prueba desde la aplicación.
+La suite `test:e2e` inicia su propio frontend temporal. La suite `test:e2e:real` inicia su propio backend y frontend con la configuración demo; antes de ejecutarla, detén cualquier backend o frontend manual que esté usando los puertos `3000` o `4173`. La prueba real autentica contra Keycloak y escribe en PostGIS. Limpia el equipamiento creado al finalizar; si se interrumpe antes de la limpieza, elimina manualmente el registro de prueba desde la aplicación.
+
+### Cierre de sesión en instalaciones existentes
+
+El realm versionado permite regresar después del logout a `http://localhost:5173/login?logged_out=1` (demo manual) y `http://localhost:4173/login?logged_out=1` (Playwright). Si Keycloak ya tenía el realm importado, verifica esas dos entradas en el cliente `web-gis-backend`, campo **Valid post logout redirect URIs**. Un reinicio con importación no actualiza automáticamente un realm existente; no elimines el realm para aplicar este ajuste.
+
+### Evidencia del ensayo local
+
+Ensayo realizado el 30/12/2026 sobre los servicios demo ya activos, con base de código `5c847fa` y los cambios locales de suite y realm:
+
+- `npm run test:e2e:real`: 2 pruebas aprobadas y proceso terminado con código 0.
+- Lector: login real, consulta HTTP 200, controles deshabilitados y escritura rechazada con 403.
+- Logout: regreso al login y sesión/consulta protegida rechazadas con 401.
+- Editor: crear, recargar y recuperar, editar y eliminar un equipamiento temporal en PostGIS.
+- `/health` y `/ready`: HTTP 200; `npm run lint`: aprobado.
+
+Se corrigió la dirección de retorno de logout para el puerto 4173 tanto en el archivo de realm como en el cliente local existente. Este ensayo valida el entorno actual; no acredita una instalación desde cero, un despliegue público ni restauración con datos representativos. La prueba del editor presupone una capa municipal sin otros marcadores; úsala en una base de demostración dedicada.
 
 ## Respaldo y restauración aislada
 

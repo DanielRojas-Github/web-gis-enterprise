@@ -31,7 +31,7 @@ Replace the local Keycloak values with the public HTTPS issuer, client ID, clien
 - `GIS_READ_ROLES` defaults to `gis-reader`, `gis-editor`, and `gis-admin`. All three roles currently grant the same API read access.
 - `GIS_WRITE_ROLES` defaults to `gis-editor` and `gis-admin`. The public-facilities write endpoints enforce this role list and a trusted `Origin`; other GIS routes remain read-only until they add explicit write authorization.
 - `gis-admin` currently shares the public-facilities edit capability. Application-wide administration is not implemented.
-- The frontend GIS state still uses its local `viewer` role and does not yet hydrate role-specific controls from `/api/auth/me`. Frontend controls must remain a usability feature; authorization is enforced by the backend.
+- Frontend editing controls reflect `permissions.canWrite` from `/api/auth/me`. Authorization is enforced independently by the backend.
 
 The public-facilities endpoints currently support protected create, update, and delete operations for the configured write roles. Other GIS endpoints remain read-only until they add explicit write authorization. The backend maps the provider's signed role claim to the application role list and enforces permissions server-side; frontend controls only reflect the `/api/auth/me` result for usability.
 
